@@ -74,6 +74,8 @@ interface CacheEntry {
 const TTL_MS = 60 * 1000;
 const cache = new Map<string, CacheEntry>();
 
+export const invalidateAgentSettings = (uid: string): void => { cache.delete(uid); };
+
 /**
  * Lee y valida los settings del usuario. Devuelve `null` si no hay doc o el
  * contenido es inválido (en cuyo caso el caller aplica defaults sensatos).

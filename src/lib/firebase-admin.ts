@@ -1,6 +1,6 @@
 import { cert, getApps, initializeApp, App, getApp, type ServiceAccount } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { createPostgresStore } from './postgres-store';
 
 type FirebaseServiceAccount = {
   projectId?: string;
@@ -75,6 +75,7 @@ if (!getApps().length) {
 }
 
 const adminAuth = getAuth(app);
-const adminDb = getFirestore(app);
+// Persistent application data belongs to the VPS. No automatic Firestore fallback.
+const adminDb = createPostgresStore();
 
 export { adminAuth, adminDb };

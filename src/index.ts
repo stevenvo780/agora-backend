@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { auditOnce, auditProductionEnv } from '@/lib/env';
 import { createRateLimitMiddleware } from '@/lib/rate-limit';
 import { mountNextStyleApiRoutes } from './routes/nextApiRouter.js';
+import { adminDb } from '@/lib/firebase-admin';
 
 const app = express();
 app.disable('x-powered-by');
@@ -70,15 +71,18 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'agora-backend', timestamp: new Date().toISOString() });
 });
 
-app.get('/health/deep', (req, res) => {
+app.get('/health/deep', async (req, res) => {
   const envAudit = auditProductionEnv();
   const envOk = envAudit.missing.length === 0;
-  res.status(envOk ? 200 : 503).json({
-    status: envOk ? 'ok' : 'degraded',
+  let postgresOk = false;
+  try { await adminDb.collection('users').limit(1).select().get(); postgresOk = true; } catch { /* No credentials in public diagnostics. */ }
+  res.status(envOk && postgresOk ? 200 : 503).json({
+    status: envOk && postgresOk ? 'ok' : 'degraded',
     service: 'agora-backend',
     requestId: req.get('x-request-id'),
     timestamp: new Date().toISOString(),
     checks: {
+      datastore: { backend: 'postgres-vps', status: postgresOk ? 'ok' : 'degraded', firestoreFallback: false },
       env: {
         status: envOk ? 'ok' : 'degraded',
         missingCriticalCount: envAudit.missing.length,
