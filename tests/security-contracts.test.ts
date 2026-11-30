@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import {
   buildWorkerAuthSignature,
   verifyWorkerAuth
@@ -16,7 +17,7 @@ import {
 import { auditProductionEnv } from '../src/lib/env.ts';
 import { getBareApiRouteDeprecationHeaders, computeBareApiPath } from '../src/routes/nextApiRouter.ts';
 
-const workerHmacFixture = JSON.parse(readFileSync('../packages/agora-contracts/fixtures/worker-hmac.json', 'utf8'));
+const workerHmacFixture = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@agora/contracts/fixtures/worker-hmac.json'), 'utf8'));
 
 const withEnv = (updates: Record<string, string | undefined>, fn: () => void) => {
   const previous = new Map<string, string | undefined>();
@@ -204,8 +205,8 @@ test('env audit exige APP_PASSWORD si admin endpoints se habilitan en producció
 
 test('rutas bare deprecated anuncian canonical y sunset', () => {
   assert.deepEqual(getBareApiRouteDeprecationHeaders('/api/documents'), {
-    Deprecation: 'true',
-    Sunset: '2026-08-01',
+    Deprecation: '@1777889945',
+    Sunset: 'Sat, 01 Aug 2026 00:00:00 GMT',
     Link: '</api/documents>; rel="canonical"'
   });
 });

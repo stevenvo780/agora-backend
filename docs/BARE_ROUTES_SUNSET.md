@@ -3,8 +3,17 @@
 Las rutas "bare" son duplicados automáticos de cada ruta en `app/api/` generados
 por `src/routes/nextApiRouter.ts`. Para cada ruta `/api/<path>` el router
 también registra `/<path>` (sin el prefijo `/api`). Las rutas bare devuelven
-los headers `Deprecation: true`, `Sunset: 2026-08-01` y
+los headers `Deprecation: @1777889945`, `Sunset: Sat, 01 Aug 2026 00:00:00 GMT` y
 `Link: </api/...>; rel="canonical"`.
+
+La fecha de deprecación corresponde a la introducción explícita del aviso en
+el commit `67ffac17e98258418417950f6d13735c9fdda343` del
+`2026-05-04T10:19:05Z`, no a una fecha de despliegue o retirada inferida.
+RFC 9745 §2.1 exige una fecha estructurada `@epoch`, independiente de `Sunset`.
+El sunset ya anunciado se conserva; una configuración inválida o anterior a
+la deprecación se omite en vez de emitir `Invalid Date`. Estos avisos no
+retiran rutas ni cambian estados HTTP. El inventario siguiente es histórico;
+no certifica que las rutas hayan sido eliminadas en producción.
 
 Variable de entorno de control: `BARE_API_ROUTES_SUNSET` (default `2026-08-01`).
 

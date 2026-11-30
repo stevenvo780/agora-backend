@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import {
   parseSyncEventPayload,
   resolveSyncChannel,
@@ -9,7 +10,7 @@ import {
   parseWorkerUploadUrlPayload
 } from '@agora/contracts';
 
-const syncFixtures = JSON.parse(readFileSync('../packages/agora-contracts/fixtures/sync-events.json', 'utf8'));
+const syncFixtures = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@agora/contracts/fixtures/sync-events.json'), 'utf8'));
 
 test('sync event fixtures parsean payload válido y rechazan timestamp ausente', () => {
   assert.equal(parseSyncEventPayload(syncFixtures.valid).ok, true);

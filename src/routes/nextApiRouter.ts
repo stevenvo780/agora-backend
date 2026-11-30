@@ -23,30 +23,32 @@ type RouteEntry = {
   segmentCount: number;
 };
 
+// Deprecation introduced by 67ffac17 on 2026-05-04T10:19:05Z (RFC 9745 §2.1).
+const BARE_API_ROUTES_DEPRECATED_AT = 1777889945;
 const BARE_API_ROUTES_SUNSET = process.env.BARE_API_ROUTES_SUNSET || '2026-08-01';
 
 export const getBareApiRouteDeprecationHeaders = (
   canonicalPath: string,
   sunset = BARE_API_ROUTES_SUNSET
 ): Record<string, string> => {
-  // RFC 9745 §3: Deprecation debe ser un HTTP-date (IMF-fixdate).
-  // Usamos la fecha de sunset como fecha de deprecación declarada.
-  const sunsetDate = new Date(sunset);
-  const deprecationDate = Number.isNaN(sunsetDate.getTime())
-    ? new Date().toUTCString()
-    : sunsetDate.toUTCString();
-  return {
-    Deprecation: deprecationDate,
-    Sunset: sunsetDate.toUTCString(),
+  const headers: Record<string, string> = {
+    Deprecation: `@${BARE_API_ROUTES_DEPRECATED_AT}`,
     Link: `<${canonicalPath}>; rel="canonical"`
   };
+  const sunsetDate = new Date(sunset);
+  if (Number.isFinite(sunsetDate.getTime()) && sunsetDate.getTime() >= BARE_API_ROUTES_DEPRECATED_AT * 1000) {
+    headers.Sunset = sunsetDate.toUTCString();
+  }
+  return headers;
 };
 
 export const computeBareApiPath = (apiPath: string): string =>
   apiPath.replace(/^\/api(?=\/|$)/, '') || '/';
 
-export async function mountNextStyleApiRoutes(app: Express): Promise<void> {
-  const apiDir = fileURLToPath(new URL('../app/api/', import.meta.url));
+export async function mountNextStyleApiRoutes(
+  app: Express,
+  apiDir = fileURLToPath(new URL('../app/api/', import.meta.url))
+): Promise<void> {
   const entries = await findRouteEntries(apiDir);
 
   for (const entry of entries) {
